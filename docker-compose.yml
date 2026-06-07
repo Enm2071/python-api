@@ -1,0 +1,39 @@
+services:
+  api:
+    build: .
+    environment:
+      APP_NAME: Salesforce Concept CRUD API
+      APP_VERSION: 0.1.0
+      DATABASE_URL: postgresql+asyncpg://demo:demo_password@db:5432/salesforce_demo
+      API_KEYS: demo-admin-token:admin,demo-sales-token:sales,demo-read-token:readonly,demo-sync-token:integration
+      RATE_LIMIT_REQUESTS: 120
+      RATE_LIMIT_WINDOW_SECONDS: 60
+      AUTH_FAILURE_LIMIT: 5
+      AUTH_FAILURE_WINDOW_SECONDS: 300
+      MAX_REQUEST_BYTES: 1000000
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - .:/app
+
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: salesforce_demo
+      POSTGRES_USER: demo
+      POSTGRES_PASSWORD: demo_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U demo -d salesforce_demo"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres_data:
