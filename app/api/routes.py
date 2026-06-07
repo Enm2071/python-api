@@ -24,7 +24,7 @@ from app.schemas import (
     ProductRead,
     ProductUpdate,
 )
-from app.services.crud import CrudService
+from app.services.crud import AccountProfileService, CrudService
 
 api_router = APIRouter()
 
@@ -81,7 +81,7 @@ api_router.include_router(
         prefix="/account-profiles",
         tags=["account-profiles"],
         id_type=uuid.UUID,
-        service=CrudService(AccountProfile),
+        service=AccountProfileService(AccountProfile),
         create_schema=AccountProfileCreate,
         update_schema=AccountProfileUpdate,
         read_schema=AccountProfileRead,
@@ -131,4 +131,3 @@ api_router.include_router(
         read_schema=OpportunityProductRead,
     )
 )
-

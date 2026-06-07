@@ -218,6 +218,25 @@ async def test_account_profiles_crud(client):
     )
 
 
+async def test_account_profile_requires_existing_account(client):
+    response = await client.post(
+        "/account-profiles",
+        json={
+            "account_id": 9999,
+            "legal_name": "Missing Parent LLC",
+            "tax_id": "TAX-MISSING-001",
+            "website": "https://missing.example",
+            "phone": "+1-555-0198",
+            "timezone": "UTC",
+            "preferred_currency": "USD",
+            "data_residency_region": "US",
+            "sync_status": "pending",
+        },
+    )
+    assert response.status_code == 422
+    assert "existing account_id" in response.json()["detail"]
+
+
 async def test_contacts_crud(client):
     account = await create_account(client)
     await assert_crud_cycle(

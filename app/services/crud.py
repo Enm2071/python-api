@@ -7,6 +7,8 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.base import Base
+from app.models import Account, AccountProfile
+from app.schemas import AccountProfileCreate, AccountProfileUpdate
 
 ModelT = TypeVar("ModelT", bound=Base)
 CreateT = TypeVar("CreateT", bound=BaseModel)
@@ -59,3 +61,23 @@ class CrudService(Generic[ModelT, CreateT, UpdateT]):
                 detail="Database constraint violated. Check unique fields and related IDs.",
             ) from exc
 
+
+class AccountProfileService(CrudService[AccountProfile, AccountProfileCreate, AccountProfileUpdate]):
+    async def create(self, session: AsyncSession, payload: AccountProfileCreate) -> AccountProfile:
+        await self._ensure_account_exists(session, payload.account_id)
+        return await super().create(session, payload)
+
+    async def update(
+        self, session: AsyncSession, entity_id: Any, payload: AccountProfileUpdate
+    ) -> AccountProfile:
+        if payload.account_id is not None:
+            await self._ensure_account_exists(session, payload.account_id)
+        return await super().update(session, entity_id, payload)
+
+    @staticmethod
+    async def _ensure_account_exists(session: AsyncSession, account_id: int) -> None:
+        if await session.get(Account, account_id) is None:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                detail=f"Account profile requires an existing account_id. Account {account_id} was not found.",
+            )
