@@ -21,10 +21,10 @@ def build_crud_router(
     router = APIRouter(prefix=prefix, tags=tags)
 
     @router.post("", response_model=read_schema, status_code=status.HTTP_201_CREATED)
-    async def create(payload: create_schema, session: AsyncSession = Depends(get_session)):  # type: ignore[valid-type]
+    async def create(payload: create_schema, session: AsyncSession = Depends(get_session)):
         return await service.create(session, payload)
 
-    @router.get("", response_model=list[read_schema])  # type: ignore[valid-type]
+    @router.get("", response_model=list[read_schema])
     async def list_items(
         limit: int = Query(100, ge=1, le=500),
         offset: int = Query(0, ge=0),
@@ -33,21 +33,20 @@ def build_crud_router(
         return await service.list(session, limit=limit, offset=offset)
 
     @router.get("/{entity_id}", response_model=read_schema)
-    async def get(entity_id: id_type, session: AsyncSession = Depends(get_session)):  # type: ignore[valid-type]
+    async def get(entity_id: id_type, session: AsyncSession = Depends(get_session)):
         return await service.get(session, entity_id)
 
     @router.patch("/{entity_id}", response_model=read_schema)
     async def update(
-        entity_id: id_type,  # type: ignore[valid-type]
-        payload: update_schema,  # type: ignore[valid-type]
+        entity_id: id_type,
+        payload: update_schema,
         session: AsyncSession = Depends(get_session),
     ):
         return await service.update(session, entity_id, payload)
 
     @router.delete("/{entity_id}", status_code=status.HTTP_204_NO_CONTENT)
-    async def delete(entity_id: id_type, session: AsyncSession = Depends(get_session)):  # type: ignore[valid-type]
+    async def delete(entity_id: id_type, session: AsyncSession = Depends(get_session)):
         await service.delete(session, entity_id)
         return Response(status_code=status.HTTP_204_NO_CONTENT)
 
     return router
-

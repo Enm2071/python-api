@@ -1,24 +1,20 @@
-# Python
 __pycache__/
 *.py[cod]
 *$py.class
 *.pyd
 *.pyo
 
-# Virtual environments
 .venv/
 venv/
 env/
 ENV/
 
-# Packaging and build output
 build/
 dist/
 *.egg-info/
 .eggs/
 pip-wheel-metadata/
 
-# Test, coverage, and tooling caches
 .pytest_cache/
 .ruff_cache/
 .mypy_cache/
@@ -27,27 +23,21 @@ pip-wheel-metadata/
 htmlcov/
 coverage.xml
 
-# Local app/runtime data
 *.db
 *.sqlite
 *.sqlite3
 demo.db
 
-# Environment files
 .env
 .env.*
 !.env.example
 
-# IDE/editor files
 .idea/
 .vscode/
 *.swp
 *.swo
 
-# OS files
 .DS_Store
 Thumbs.db
 
-# Docker/local compose overrides
 docker-compose.override.yml
-
